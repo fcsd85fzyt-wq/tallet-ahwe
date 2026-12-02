@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تِلّة القهوة | Coffee Inventory</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#493326">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tallet Ahwe">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{font-family:Arial,sans-serif;color:#26221f;background:#f6f2ec}
+*{box-sizing:border-box}body{margin:0;padding:18px}.app{max-width:1100px;margin:auto}
+header{background:#493326;color:white;padding:22px;border-radius:18px;margin-bottom:16px}
+h1{margin:0 0 7px;font-size:26px}header p{margin:0;color:#eadfd5}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+button,select,input{font:inherit}button{border:0;border-radius:10px;padding:11px 15px;background:#6b4934;color:white;cursor:pointer}
+button.secondary{background:#e8ded3;color:#3d2c21}button.danger{background:#a33d32}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.stat,.panel{background:white;border:1px solid #e8dfd6;border-radius:15px;padding:16px}
+.stat small{color:#75695f}.stat strong{display:block;font-size:23px;margin-top:7px}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel h2{font-size:19px;margin:0 0 14px}
+form .fields{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+label{display:block;font-size:13px;color:#65584e;margin-bottom:5px}
+input{width:100%;padding:11px;border:1px solid #d8cec4;border-radius:9px;background:#fff}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tablewrap{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:start;padding:11px 9px;border-bottom:1px solid #eee7e0;font-size:14px}
+th{color:#76695f;background:#faf8f5}
+.empty{text-align:center;color:#8a7c70;padding:22px}
+.note{font-size:13px;color:#76695f;line-height:1.6;margin-top:10px}
+#message{margin-top:10px;color:#27633d;font-size:14px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.panels{grid-template-columns:1fr}}
+@media(max-width:430px){body{padding:10px}.grid{gap:8px}.stat,.panel{padding:12px}.stat strong{font-size:18px}form .fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="top"><div><h1 id="brand">تِلّة القهوة</h1><p id="subtitle">إدارة البضاعة والمبيعات والأرباح | Inventory, Sales & Profit</p></div><button class="secondary" id="langBtn" onclick="toggleLang()">English</button></div></header>
+<div class="grid">
+ <div class="stat"><small data-ar="قيمة المخزون الحالي" data-en="Current stock value">قيمة المخزون الحالي</small><strong id="stockValue">$0.00</strong></div>
+ <div class="stat"><small data-ar="إجمالي المبيعات" data-en="Total sales">إجمالي المبيعات</small><strong id="salesTotal">$0.00</strong></div>
+ <div class="stat"><small data-ar="تكلفة البضاعة المباعة" data-en="Cost of goods sold">تكلفة البضاعة المباعة</small><strong id="costTotal">$0.00</strong></div>
+ <div class="stat"><small data-ar="الربح الإجمالي" data-en="Gross profit">الربح الإجمالي</small><strong id="profitTotal">$0.00</strong></div>
+</div>
+<div class="panels">
+<section class="panel">
+<h2 data-ar="إضافة بضاعة / Add product" data-en="Add product">إضافة بضاعة / Add product</h2>
+<form id="productForm">
+<div class="fields">
+<div><label data-ar="اسم المنتج / Product name" data-en="Product name">اسم المنتج / Product name</label><input id="name" required placeholder="مثلاً: قهوة تركية"></div>
+<div><label data-ar="الكمية المشتراة / Quantity" data-en="Quantity">الكمية المشتراة / Quantity</label><input id="qty" type="number" min="1" step="1" required></div>
+<div><label data-ar="سعر شراء الحبة ($)" data-en="Unit cost ($)">سعر شراء الحبة ($)</label><input id="cost" type="number" min="0" step="0.01" required></div>
+<div><label data-ar="سعر بيع الحبة ($)" data-en="Unit sale price ($)">سعر بيع الحبة ($)</label><input id="price" type="number" min="0" step="0.01" required></div>
+</div><div class="actions"><button type="submit" data-ar="إضافة المنتج" data-en="Add product">إضافة المنتج</button></div>
+</form>
+<p class="note" data-ar="إذا أضفت منتجاً موجوداً باللائحة، سيُضاف إلى كميته الحالية." data-en="Adding an existing product name increases its current quantity.">إذا أضفت منتجاً موجوداً باللائحة، سيُضاف إلى كميته الحالية.</p>
+</section>
+<section class="panel">
+<h2 data-ar="تسجيل عملية بيع / Record sale" data-en="Record sale">تسجيل عملية بيع / Record sale</h2>
+<form id="saleForm">
+<div class="fields">
+<div style="grid-column:1/-1"><label data-ar="اختر المنتج / Select product" data-en="Select product">اختر المنتج / Select product</label><select id="saleProduct" required style="width:100%;padding:11px;border:1px solid #d8cec4;border-radius:9px"></select></div>
+<div><label data-ar="الكمية المباعة / Quantity sold" data-en="Quantity sold">الكمية المباعة / Quantity sold</label><input id="soldQty" type="number" min="1" step="1" required></div>
+</div><div class="actions"><button type="submit" data-ar="تسجيل البيع" data-en="Record sale">تسجيل البيع</button></div>
+</form>
+<p class="note" data-ar="يُخصم العدد المباع من المخزون ويُحسب الربح تلقائياً." data-en="Sold units are deducted from stock and profit is calculated automatically.">يُخصم العدد المباع من المخزون ويُحسب الربح تلقائياً.</p>
+<div id="message" role="status"></div>
+</section>
+</div>
+<section class="panel" style="margin-top:14px">
+<div class="top"><h2 data-ar="المخزون / Inventory" data-en="Inventory">المخزون / Inventory</h2><div class="actions"><button class="secondary" onclick="exportCSV()" data-ar="تنزيل Excel/CSV" data-en="Export Excel/CSV">تنزيل Excel/CSV</button><button class="danger" onclick="resetAll()" data-ar="مسح كل البيانات" data-en="Clear all data">مسح كل البيانات</button></div></div>
+<div class="tablewrap"><table><thead><tr>
+<th data-ar="المنتج" data-en="Product">المنتج</th><th data-ar="المتبقي" data-en="In stock">المتبقي</th><th data-ar="شراء/حبة" data-en="Cost/unit">شراء/حبة</th><th data-ar="بيع/حبة" data-en="Sale/unit">بيع/حبة</th><th data-ar="قيمة المخزون" data-en="Stock value">قيمة المخزون</th><th data-ar="إجراءات" data-en="Actions">إجراءات</th>
+</tr></thead><tbody id="inventory"></tbody></table></div>
+</section>
+<section class="panel" style="margin-top:14px">
+<h2 data-ar="سجل المبيعات / Sales history" data-en="Sales history">سجل المبيعات / Sales history</h2>
+<div class="tablewrap"><table><thead><tr><th data-ar="التاريخ" data-en="Date">التاريخ</th><th data-ar="المنتج" data-en="Product">المنتج</th><th data-ar="الكمية" data-en="Quantity">الكمية</th><th data-ar="المبلغ" data-en="Revenue">المبلغ</th><th data-ar="الربح" data-en="Profit">الربح</th></tr></thead><tbody id="history"></tbody></table></div>
+</section>
+<p class="note" data-ar="مهم: تُحفظ البيانات على نفس الجهاز والمتصفح. لا تحذف بيانات المتصفح إذا أردت الاحتفاظ بسجلاتك. الربح المعروض إجمالي قبل أي مصاريف إضافية." data-en="Important: Data is saved in this browser on this device. Do not clear browser data if you want to keep your records. Profit shown is gross profit before other expenses.">مهم: تُحفظ البيانات على نفس الجهاز والمتصفح. لا تحذف بيانات المتصفح إذا أردت الاحتفاظ بسجلاتك. الربح المعروض إجمالي قبل أي مصاريف إضافية.</p>
+</div>
+<script>
+let products=JSON.parse(localStorage.getItem('coffee_products')||'[]');
+let sales=JSON.parse(localStorage.getItem('coffee_sales')||'[]');
+let lang='ar';
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Number(n).toFixed(2);
+function save(){localStorage.setItem('coffee_products',JSON.stringify(products));localStorage.setItem('coffee_sales',JSON.stringify(sales));}
+function toggleLang(){lang=lang==='ar'?'en':'ar';document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('langBtn').textContent=lang==='ar'?'English':'العربية';document.querySelectorAll('[data-ar]').forEach(el=>el.textContent=el.dataset[lang]);render();}
+function render(){
+ const stock=products.reduce((s,p)=>s+p.qty*p.cost,0), revenue=sales.reduce((s,x)=>s+x.revenue,0), cost=sales.reduce((s,x)=>s+x.cost,0);
+ $('stockValue').textContent=money(stock);$('salesTotal').textContent=money(revenue);$('costTotal').textContent=money(cost);$('profitTotal').textContent=money(revenue-cost);
+ $('inventory').innerHTML=products.length?products.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.qty}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${money(p.qty*p.cost)}</td><td><button class="danger" onclick="removeProduct('${p.id}')" style="padding:7px 9px">${lang==='ar'?'حذف':'Delete'}</button></td></tr>`).join(''):`<tr><td colspan="6" class="empty">${lang==='ar'?'لا توجد بضاعة بعد':'No products yet'}</td></tr>`;
+ $('saleProduct').innerHTML=products.length?products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${lang==='ar'?'المتوفر':'Stock'}: ${p.qty}</option>`).join(''):`<option value="">${lang==='ar'?'أضف منتجاً أولاً':'Add a product first'}</option>`;
+ $('history').innerHTML=sales.length?[...sales].reverse().map(x=>`<tr><td>${x.date}</td><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.revenue)}</td><td>${money(x.revenue-x.cost)}</td></tr>`).join(''):`<tr><td colspan="5" class="empty">${lang==='ar'?'لا توجد مبيعات بعد':'No sales yet'}</td></tr>`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('productForm').addEventListener('submit',e=>{e.preventDefault();let name=$('name').value.trim(),qty=Number($('qty').value),cost=Number($('cost').value),price=Number($('price').value);if(!name||qty<1||cost<0||price<0)return;let old=products.find(p=>p.name.toLowerCase()===name.toLowerCase());if(old){old.qty+=qty;old.cost=cost;old.price=price;}else products.push({id:Date.now().toString(),name,qty,cost,price});save();e.target.reset();$('message').textContent=lang==='ar'?'تمت إضافة البضاعة بنجاح':'Product added successfully';render();});
+$('saleForm').addEventListener('submit',e=>{e.preventDefault();let p=products.find(x=>x.id===$('saleProduct').value),qty=Number($('soldQty').value);if(!p||qty<1)return;if(qty>p.qty){$('message').textContent=lang==='ar'?'الكمية المطلوبة أكبر من المخزون المتوفر':'Not enough stock';return;}p.qty-=qty;sales.push({date:new Date().toLocaleString(),name:p.name,qty,revenue:qty*p.price,cost:qty*p.cost});save();e.target.reset();$('message').textContent=lang==='ar'?'تم تسجيل البيع وحساب الربح':'Sale recorded and profit calculated';render();});
+function removeProduct(id){if(!confirm(lang==='ar'?'هل تريد حذف المنتج؟':'Delete this product?'))return;products=products.filter(p=>p.id!==id);save();render();}
+function resetAll(){if(!confirm(lang==='ar'?'سيتم حذف كل المنتجات والمبيعات. هل أنت متأكد؟':'This will delete all products and sales. Continue?'))return;products=[];sales=[];save();render();}
+function exportCSV(){let rows=[['Product','Stock','Cost/unit','Sale/unit','Stock value'],...products.map(p=>[p.name,p.qty,p.cost,p.price,p.qty*p.cost])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='coffee-inventory.csv';a.click();URL.revokeObjectURL(a.href);}
+document.documentElement.dir='rtl';render();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW registration failed', err));
+  });
+}
+</script>
+</body></html>
